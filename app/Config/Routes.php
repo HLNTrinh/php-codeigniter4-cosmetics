@@ -3,4 +3,24 @@
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
-$routes->get('/', 'Home::index');
+
+// ---------- Trang khách hàng ----------
+$routes->get('/', 'Home::index');                                  // index.php
+$routes->get('products', 'Products::index');                        // products.php
+$routes->get('product-detail/(:num)', 'Products::detail/$1');       // product-detail.php
+$routes->get('cart', 'Cart::index');                                // cart.php
+$routes->get('checkout', 'Checkout::index');                        // checkout.php
+$routes->get('order-success', 'Checkout::success');                 // order-success.php
+$routes->get('login', 'Auth::login');                               // login.php
+$routes->get('register', 'Auth::register');                         // register.php
+$routes->get('logout', 'Auth::logout');                             // logout.php
+
+// ---------- API (trả JSON) ----------
+$routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($routes) {
+    $routes->get('products', 'Products::index');                    // products-api.php
+});
+
+// ---------- Trang quản trị ----------
+$routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static function ($routes) {
+    $routes->get('/', 'Dashboard::index');
+});

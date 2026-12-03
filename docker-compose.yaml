@@ -5,6 +5,8 @@ services:
       dockerfile: docker/php/Dockerfile
     ports:
       - "8080:80"
+    volumes:
+      - ./public/uploads:/var/www/html/public/uploads
     depends_on:
       - db
 
