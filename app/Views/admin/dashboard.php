@@ -1,4 +1,14 @@
-<?php $shop = config('Shop'); ?>
+<?php
+$shop = config('Shop');
+$stats = $stats ?? [];
+$stats['revenue'] = $stats['revenue'] ?? 0;
+$stats['orders'] = $stats['orders'] ?? 0;
+$stats['products'] = $stats['products'] ?? 0;
+$stats['pendingOrders'] = $stats['pendingOrders'] ?? 0;
+$recentOrders = $recentOrders ?? [];
+$topProducts = $topProducts ?? [];
+$monthlyRevenue = $monthlyRevenue ?? [];
+?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -25,12 +35,17 @@
                 <a class="admin-nav__link is-active" href="<?= site_url('admin') ?>" aria-current="page">
                     <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
                 </a>
-                <a class="admin-nav__link" href="#orders">
-                    <i class="fa-solid fa-receipt"></i><span>Đơn hàng gần đây</span>
+                
+                <a class="admin-nav__link" href="<?= site_url('admin/orders') ?>">
+                    <i class="fa-solid fa-bag-shopping"></i><span>Đơn hàng</span>
                 </a>
-                <a class="admin-nav__link" href="#products">
-                    <i class="fa-solid fa-box-open"></i><span>Sản phẩm bán chạy</span>
+                <a class="admin-nav__link" href="<?= site_url('admin/products') ?>">
+                    <i class="fa-solid fa-cubes-stacked"></i><span>Sản phẩm</span>  
                 </a>
+                <a class="admin-nav__link" href="<?= site_url('admin/customers') ?>">
+                    <i class="fa-solid fa-users"></i><span>Khách hàng</span> 
+                </a>
+                
             </nav>
 
             <div class="admin-sidebar__bottom">
