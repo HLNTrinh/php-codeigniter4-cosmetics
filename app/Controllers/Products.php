@@ -2,6 +2,9 @@
 
 namespace App\Controllers;
 
+use App\Models\ProductModel;
+use CodeIgniter\Exceptions\PageNotFoundException;
+
 /** Danh sách sản phẩm (products.php) và chi tiết sản phẩm (product-detail.php) */
 class Products extends BaseController
 {
@@ -14,13 +17,22 @@ class Products extends BaseController
         ]);
     }
 
+    /** GET /product-detail/{id} */
     public function detail(int $id): string
     {
+        $model   = new ProductModel();
+        $product = $model->findDetail($id);
+
+        if ($product === null) {
+            throw PageNotFoundException::forPageNotFound('Không tìm thấy sản phẩm này.');
+        }
+
         return $this->render('product-detail', [
-            'title'     => 'Chi tiết sản phẩm',
-            'heading'   => 'Chi tiết sản phẩm #' . $id,
-            'note'      => 'Ảnh, giá, mô tả, đánh giá và nút thêm vào giỏ.',
-            'productId' => $id,
+            'title'   => $product['ProductName'],
+            'product' => $product,
+            'images'  => $model->getImages($id),
+            'reviews' => $model->getReviews($id),
+            'related' => $model->getRelated($id, $product['CategoryID'] ? (int) $product['CategoryID'] : null, 6),
         ]);
     }
 }

@@ -11,8 +11,16 @@ class ProductModel extends Model
     protected $primaryKey    = 'ProductID';
     protected $returnType    = 'array';
     protected $allowedFields = [
-        'ProductCode', 'ProductName', 'Description', 'Unit', 'Price',
-        'StockQuantity', 'IsActive', 'SupplierID', 'CategoryID', 'BrandID',
+        'ProductCode',
+        'ProductName',
+        'Description',
+        'Unit',
+        'Price',
+        'StockQuantity',
+        'IsActive',
+        'SupplierID',
+        'CategoryID',
+        'BrandID',
     ];
 
     /**
@@ -93,6 +101,71 @@ class ProductModel extends Model
         };
 
         return $builder->limit($limit, $offset)->get()->getResultArray();
+    }
+
+    /**
+     * Một sản phẩm đang bán, đầy đủ thông tin cho trang chi tiết
+     * (thêm mô tả, mã sản phẩm, nhà cung cấp, ID danh mục và thương hiệu).
+     */
+    public function findDetail(int $id): ?array
+    {
+        $row = $this->cardQuery()
+            ->select('p.Description, p.CategoryID, p.BrandID, s.SupplierName, b.Country AS BrandCountry')
+            ->join('suppliers s', 's.SupplierID = p.SupplierID', 'left')
+            ->where('p.ProductID', $id)
+            ->get()->getRowArray();
+
+        return $row ?: null;
+    }
+
+    /** Tất cả ảnh của sản phẩm, ảnh chính đứng đầu */
+    public function getImages(int $id): array
+    {
+        return $this->db->table('product_images')
+            ->select('ImageFile, AltText, IsPrimary')
+            ->where('ProductID', $id)
+            ->orderBy('IsPrimary', 'DESC')
+            ->orderBy('SortOrder', 'ASC')
+            ->get()->getResultArray();
+    }
+
+    /** Đánh giá của khách hàng, mới nhất trước */
+    public function getReviews(int $id, int $limit = 10): array
+    {
+        return $this->db->table('reviews r')
+            ->select('r.Rating, r.Comment, r.CreatedAt, u.FullName')
+            ->join('users u', 'u.UserID = r.UserID', 'left')
+            ->where('r.ProductID', $id)
+            ->orderBy('r.CreatedAt', 'DESC')
+            ->orderBy('r.ReviewID', 'DESC')
+            ->limit($limit)
+            ->get()->getResultArray();
+    }
+
+    /** Sản phẩm liên quan: cùng danh mục, bỏ sản phẩm đang xem; thiếu thì bù bằng sản phẩm mới */
+    public function getRelated(int $id, ?int $categoryId, int $limit = 6): array
+    {
+        $items = [];
+
+        if ($categoryId) {
+            $items = $this->cardQuery()
+                ->where('p.CategoryID', $categoryId)
+                ->where('p.ProductID !=', $id)
+                ->orderBy('p.ProductID', 'DESC')
+                ->limit($limit)
+                ->get()->getResultArray();
+        }
+
+        if (count($items) < $limit) {
+            $skip  = array_merge([$id], array_column($items, 'ProductID'));
+            $items = array_merge($items, $this->cardQuery()
+                ->whereNotIn('p.ProductID', $skip)
+                ->orderBy('p.ProductID', 'DESC')
+                ->limit($limit - count($items))
+                ->get()->getResultArray());
+        }
+
+        return $items;
     }
 
     /** GỢI Ý HÔM NAY: lấy ngẫu nhiên các sản phẩm còn hàng */
