@@ -43,23 +43,41 @@
     });
     qtyInput.addEventListener("change", clampQty);
 
-    // ---------- Thêm vào giỏ (tạm thời) ----------
-    // Khi làm chức năng giỏ hàng: gửi fetch POST (productId, qty) tới route giỏ hàng tại addToCart().
+    // ---------- Thêm vào giỏ ----------
     const cartCount = document.getElementById("cartCount");
 
-    function addToCart() {
+    async function addToCart() {
         const qty = clampQty();
-        if (cartCount)
-            cartCount.textContent = String(
-                (parseInt(cartCount.textContent || "0", 10) || 0) + qty,
-            );
-        window.showToast &&
-            window.showToast("Đã thêm " + qty + " sản phẩm vào giỏ hàng");
+        const body = new URLSearchParams({
+            productId: buy.dataset.product,
+            qty: String(qty),
+        });
+        const csrfName = document.querySelector('meta[name="csrf-name"]')?.content;
+        const csrfValue = document.querySelector('meta[name="csrf-value"]')?.content;
+        if (csrfName && csrfValue) body.set(csrfName, csrfValue);
+        const response = await fetch(
+            document.querySelector('meta[name="cart-add-url"]')?.content || '/cart/add',
+            {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body,
+            },
+        );
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Không thể thêm sản phẩm');
+        if (cartCount) cartCount.textContent = String(result.count);
+        window.showToast && window.showToast(result.message);
     }
 
-    document.getElementById("pdAdd").addEventListener("click", addToCart);
-    document.getElementById("pdBuyNow").addEventListener("click", () => {
-        addToCart();
-        window.location.href = document.querySelector("a.action--cart").href;
+    document.getElementById("pdAdd").addEventListener("click", () => {
+        addToCart().catch((error) => window.showToast && window.showToast(error.message));
+    });
+    document.getElementById("pdBuyNow").addEventListener("click", async () => {
+        try {
+            await addToCart();
+            window.location.href = document.querySelector("a.action--cart").href;
+        } catch (error) {
+            window.showToast && window.showToast(error.message);
+        }
     });
 })();

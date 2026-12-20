@@ -136,14 +136,30 @@
         });
     });
 
-    // ---------- Thêm vào giỏ (tạm thời) ----------
-    // Khi làm chức năng giỏ hàng: gửi fetch POST tới route giỏ hàng tại đây.
+    // ---------- Thêm vào giỏ ----------
     const cartCount = document.getElementById('cartCount');
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-add-cart]');
         if (!btn || btn.disabled) return;
-        if (cartCount) cartCount.textContent = String(parseInt(cartCount.textContent || '0', 10) + 1);
-        toast('Đã thêm sản phẩm vào giỏ hàng');
+        btn.disabled = true;
+        const body = new URLSearchParams({
+            productId: btn.dataset.addCart,
+            qty: '1',
+        });
+        const csrfName = document.querySelector('meta[name="csrf-name"]')?.content;
+        const csrfValue = document.querySelector('meta[name="csrf-value"]')?.content;
+        if (csrfName && csrfValue) body.set(csrfName, csrfValue);
+        fetch(document.querySelector('meta[name="cart-add-url"]')?.content || '/cart/add', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body,
+        }).then(async (response) => {
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Không thể thêm sản phẩm');
+            if (cartCount) cartCount.textContent = String(result.count);
+            toast(result.message);
+        }).catch((error) => toast(error.message))
+          .finally(() => { btn.disabled = false; });
     });
 
     // ---------- Đăng ký nhận tin ----------

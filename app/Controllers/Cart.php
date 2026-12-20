@@ -79,6 +79,14 @@ class Cart extends BaseController
         return $this->cartResponse('Đã xóa sản phẩm khỏi giỏ hàng');
     }
 
+    public function clear(): ResponseInterface
+    {
+        session()->remove('cart');
+        session()->remove('buyNow');
+
+        return $this->cartResponse('Đã xóa toàn bộ giỏ hàng');
+    }
+
     public function buyNow(): RedirectResponse
     {
         $productId = (int) $this->request->getPost('productId');
@@ -155,6 +163,10 @@ class Cart extends BaseController
             'success' => true,
             'message' => $message,
             'count'   => array_sum(array_column($items, 'qty')),
+            'total'   => array_sum(array_map(
+                static fn(array $item): float => (float) $item['Price'] * (int) $item['qty'],
+                $items
+            )),
         ]);
     }
 }

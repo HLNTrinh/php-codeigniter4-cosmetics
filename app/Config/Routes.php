@@ -16,6 +16,11 @@ $routes->get('register', 'Auth::register');                         // register.
 $routes->get('logout', 'Auth::logout');                             // logout.php
 $routes->post('login', 'Auth::attemptLogin');
 $routes->post('register', 'Auth::attemptRegister');
+$routes->post('cart/add', 'Cart::add');
+$routes->post('cart/update', 'Cart::update');
+$routes->post('cart/remove', 'Cart::remove');
+$routes->post('cart/clear', 'Cart::clear');
+$routes->post('cart/buy-now', 'Cart::buyNow');
 
 // ---------- API (trả JSON) ----------
 $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($routes) {
