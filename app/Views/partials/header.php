@@ -33,10 +33,18 @@
                 <i class="fa-solid fa-store"></i>
                 <span>Hệ thống<br>cửa hàng</span>
             </a>
-            <a href="<?= site_url('login') ?>" class="action">
-                <i class="fa-regular fa-user"></i>
-                <span class="action__label">Đăng nhập<br>Đăng ký</span>
-            </a>
+            <?php if (session()->has('user')): ?>
+                <?php $user = session()->get('user'); ?>
+                <a href="<?= site_url('logout') ?>" class="action" title="Đăng xuất">
+                    <i class="fa-regular fa-user"></i>
+                    <span class="action__label"><?= esc($user['name']) ?><br>Đăng xuất</span>
+                </a>
+            <?php else: ?>
+                <a href="<?= site_url('login') ?>" class="action">
+                    <i class="fa-regular fa-user"></i>
+                    <span class="action__label">Đăng nhập<br>Đăng ký</span>
+                </a>
+            <?php endif ?>
             <a href="<?= site_url('cart') ?>" class="action action--cart">
                 <span class="action__icon">
                     <i class="fa-solid fa-bag-shopping"></i>
