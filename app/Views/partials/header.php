@@ -35,10 +35,20 @@
             </a>
             <?php if (session()->has('user')): ?>
                 <?php $user = session()->get('user'); ?>
-                <a href="<?= site_url('logout') ?>" class="action" title="Đăng xuất">
-                    <i class="fa-regular fa-user"></i>
-                    <span class="action__label"><?= esc($user['name']) ?><br>Đăng xuất</span>
-                </a>
+                <div class="account-menu">
+                    <button class="action account-menu__trigger" type="button" aria-expanded="false">
+                        <i class="fa-regular fa-user"></i>
+                        <span class="action__label"><?= esc($user['name']) ?><br><small><?= $user['role'] === 'admin' ? 'Quản trị viên' : 'Khách hàng' ?></small></span>
+                        <i class="fa-solid fa-chevron-down account-menu__chevron"></i>
+                    </button>
+                    <div class="account-menu__dropdown">
+                        <?php if ($user['role'] === 'admin'): ?>
+                            <a href="<?= site_url('admin') ?>"><i class="fa-solid fa-chart-pie"></i> Trang quản trị</a>
+                        <?php endif ?>
+                        <a href="<?= site_url('checkout') ?>"><i class="fa-solid fa-clock-rotate-left"></i> Đơn hàng của tôi</a>
+                        <a class="account-menu__logout" href="<?= site_url('logout') ?>"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a>
+                    </div>
+                </div>
             <?php else: ?>
                 <a href="<?= site_url('login') ?>" class="action">
                     <i class="fa-regular fa-user"></i>

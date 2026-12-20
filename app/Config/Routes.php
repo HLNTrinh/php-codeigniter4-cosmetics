@@ -14,6 +14,8 @@ $routes->get('order-success', 'Checkout::success');                 // order-suc
 $routes->get('login', 'Auth::login');                               // login.php
 $routes->get('register', 'Auth::register');                         // register.php
 $routes->get('logout', 'Auth::logout');                             // logout.php
+$routes->post('login', 'Auth::attemptLogin');
+$routes->post('register', 'Auth::attemptRegister');
 
 // ---------- API (trả JSON) ----------
 $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($routes) {
@@ -21,6 +23,6 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], static function ($
 });
 
 // ---------- Trang quản trị ----------
-$routes->group('admin', ['namespace' => 'App\Controllers\Admin'], static function ($routes) {
+$routes->group('admin', ['namespace' => 'App\Controllers\Admin', 'filter' => 'admin'], static function ($routes) {
     $routes->get('/', 'Dashboard::index');
 });

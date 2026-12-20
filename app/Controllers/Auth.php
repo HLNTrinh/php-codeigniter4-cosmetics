@@ -42,6 +42,10 @@ class Auth extends BaseController
 
         $returnTo = session()->get('returnTo');
         session()->remove('returnTo');
+        if ($user['Role'] === 'admin') {
+            return redirect()->to(site_url('admin'));
+        }
+
         return redirect()->to($returnTo ?: site_url('/'));
     }
 

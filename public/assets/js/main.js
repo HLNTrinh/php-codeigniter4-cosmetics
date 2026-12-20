@@ -14,6 +14,33 @@
     }
     window.showToast = toast;
 
+    // ---------- Tài khoản và mật khẩu ----------
+    document.querySelectorAll('.account-menu__trigger').forEach((trigger) => {
+        trigger.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const menu = trigger.closest('.account-menu');
+            const open = menu.classList.toggle('is-open');
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    });
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.account-menu.is-open').forEach((menu) => {
+            menu.classList.remove('is-open');
+            menu.querySelector('.account-menu__trigger')?.setAttribute('aria-expanded', 'false');
+        });
+    });
+    document.querySelectorAll('.password-toggle').forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+            const input = toggle.parentElement.querySelector('input');
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            toggle.innerHTML = show
+                ? '<i class="fa-regular fa-eye-slash"></i>'
+                : '<i class="fa-regular fa-eye"></i>';
+            toggle.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+        });
+    });
+
     // ---------- Slider banner chính ----------
     document.querySelectorAll('[data-slider]').forEach((slider) => {
         const track = slider.querySelector('.slider__track');

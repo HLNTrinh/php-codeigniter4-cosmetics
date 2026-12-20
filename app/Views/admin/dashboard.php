@@ -52,6 +52,9 @@ $monthlyRevenue = $monthlyRevenue ?? [];
                 <a class="admin-nav__link" href="<?= site_url('/') ?>">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i><span>Xem cửa hàng</span>
                 </a>
+                <a class="admin-nav__link" href="<?= site_url('logout') ?>">
+                    <i class="fa-solid fa-right-from-bracket"></i><span>Đăng xuất</span>
+                </a>
             </div>
         </aside>
 
