@@ -4,6 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-name" content="<?= csrf_token() ?>">
+    <meta name="csrf-value" content="<?= csrf_hash() ?>">
+    <meta name="cart-add-url" content="<?= site_url('cart/add') ?>">
+    <meta name="cart-update-url" content="<?= site_url('cart/update') ?>">
+    <meta name="cart-remove-url" content="<?= site_url('cart/remove') ?>">
+    <meta name="cart-buy-now-url" content="<?= site_url('cart/buy-now') ?>">
     <title><?= esc($title ?? $shop->name) ?></title>
     <meta name="description" content="<?= esc($shop->name . ' - ' . $shop->slogan) ?>">
     <link rel="icon" href="<?= base_url('favicon.ico') ?>">
@@ -26,7 +32,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="<?= base_url('assets/js/main.js') ?>"></script>
+    <script src="<?= base_url('assets/js/main.js') ?>?v=<?= is_file(FCPATH . 'assets/js/main.js') ? filemtime(FCPATH . 'assets/js/main.js') : 1 ?>"></script>
     <?= $this->renderSection('scripts') ?>
 </body>
 </html>

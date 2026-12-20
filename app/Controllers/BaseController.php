@@ -78,7 +78,8 @@ abstract class BaseController extends Controller
         $data['title'] = isset($data['title'])
             ? $data['title'] . ' | ' . $shop->name
             : $shop->name . ' - ' . $shop->slogan;
-        $data['cartCount'] ??= 0; // sẽ lấy từ giỏ hàng khi làm chức năng giỏ hàng
+        $cart = session()->get('cart') ?? [];
+        $data['cartCount'] ??= array_sum(array_map('intval', $cart));
 
         return view($view, $data);
     }
