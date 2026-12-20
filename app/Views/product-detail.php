@@ -233,5 +233,5 @@ $card = function (array $p) {
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/product-detail.js') ?>"></script>
+<script src="<?= base_url('assets/js/product-detail.js') ?>?v=<?= is_file(FCPATH . 'assets/js/product-detail.js') ? filemtime(FCPATH . 'assets/js/product-detail.js') : 1 ?>"></script>
 <?= $this->endSection() ?>
